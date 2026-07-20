@@ -14,6 +14,12 @@
 (function() {
   'use strict';
 
+  // PRIVACY: off by default. When true, the ENTIRE conversation is written to
+  // the system clipboard, so the next paste anywhere (Slack, email, a form, an
+  // AI chat) silently pastes the whole conversation, and any app or extension
+  // that reads the clipboard can see it. The .txt file is downloaded either way.
+  const COPY_TO_CLIPBOARD = false;
+
   const chatTitle = document.querySelector('[data-test="room-title"]')?.textContent?.trim() || 'Upwork Chat';
   const chatSubtitle = document.querySelector('[data-test="room-subtitle"]')?.textContent?.trim() || '';
 
@@ -194,10 +200,14 @@
   console.log(`Exported ${storyItems.length} messages from "${chatTitle}"`);
   console.log('File downloaded!');
 
-  // Also copy to clipboard
-  navigator.clipboard.writeText(output).then(() => {
-    console.log('Also copied to clipboard!');
-  }).catch(() => {
-    console.log('(Could not copy to clipboard - check the downloaded file)');
-  });
+  // Optional second backup. Off by default - see COPY_TO_CLIPBOARD above.
+  if (COPY_TO_CLIPBOARD) {
+    navigator.clipboard.writeText(output).then(() => {
+      console.warn('Entire conversation copied to clipboard. Your next paste anywhere will contain it.');
+    }).catch(() => {
+      console.log('(Could not copy to clipboard - check the downloaded file)');
+    });
+  } else {
+    console.log('Clipboard copy skipped (COPY_TO_CLIPBOARD=false). Conversation saved to disk only.');
+  }
 })();

@@ -1,6 +1,15 @@
 # Exported data (contains private conversations)
+# NOTE: the .txt is the script's FIRST output (the crash-proof backup), so it
+# must be ignored too - previously only *.zip was, which left the primary
+# export artifacts stageable by `git add -A` in a repo with a public remote.
 *.zip
 *.html
+upwork-chat-*
+upwork-export-*
+conversation-*.txt
+conversation-*.json
+transcripts/
+files/
 
 # Claude Code
 .claude/
@@ -13,3 +22,10 @@ desktop.ini
 # Temporary audit files
 _audit_*/
 raw_upwork.html
+
+# Generated test artifacts
+tests/fixture-standalone.html
+tests/.dump.html
+
+# ...but the checked-in test fixture must be tracked, despite *.html above
+!tests/fixture.html
