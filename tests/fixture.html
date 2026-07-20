@@ -1,0 +1,209 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>UCE fixture</title>
+<style>body{font-family:system-ui;padding:20px;max-width:900px}
+#story-viewport{height:200px;overflow-y:auto;border:1px solid #ccc;padding:8px}
+pre{background:#111;color:#0f0;padding:12px;overflow:auto;font-size:12px;line-height:1.5}
+.hidden{display:none}</style>
+
+<h1>Upwork Chat Exporter — adversarial DOM fixture</h1>
+
+<div class="up-d-room">
+  <div data-test="room-title">Acme Corp — Website Rebuild</div>
+
+  <div id="story-viewport">
+
+    <!-- 0: normal message -->
+    <div class="up-d-story-item">
+      <div class="story-day-header">Mar 3, 2026</div>
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="up-d-avatar"><img alt="Jane Client" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
+        <div class="story-section"><time datetime="2026-03-03T10:15:00Z">10:15 AM</time>
+          <div data-test="story-message"><p>Morning! Can you send over the transcript of yesterday's call?</p></div>
+        </div></div></div>
+    </div>
+
+    <!-- 1: DECOY plain message mentioning transcript/recap/recording -->
+    <div class="up-d-story-item">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="up-d-avatar"><img alt="Bob Freelancer" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
+        <div class="story-section"><time datetime="2026-03-03T10:20:00Z">10:20 AM</time>
+          <div data-test="story-message"><p>Sure — I'll dig up the meeting recap and the transcript and send them both across, plus the recording link.</p></div>
+        </div></div></div>
+    </div>
+
+    <!-- 2: CLEAN meeting recap card — the only thing that should ever be clicked -->
+    <div class="up-d-story-item">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="story-section"><time datetime="2026-03-04T15:00:00Z">3:00 PM</time>
+          <div data-test="meeting-recap-card" class="meeting-recap-card">
+            <h3 class="recap-title">Meeting recap: Kickoff call</h3>
+            <p>AI summary: The team aligned on scope and timeline for the rebuild.</p>
+            <button aria-expanded="false" class="recap-toggle" id="expand-btn">View transcript</button>
+            <div data-test="meeting-transcript" class="meeting-transcript hidden" id="transcript-body">
+              <p>Jane Client: Thanks for hopping on. Let's walk through the scope.</p>
+              <p>Bob Freelancer: Sounds good. I've drafted three milestones for the rebuild.</p>
+              <p>Jane Client: Milestone two is the one I care most about — the checkout flow.</p>
+              <p>Bob Freelancer: Understood. I'll prioritise that and send an estimate by Friday.</p>
+            </div>
+          </div>
+        </div></div></div>
+    </div>
+
+    <!-- 3: TRAP — offer card whose text says "recording"/"voice call" (text-match only) -->
+    <div class="up-d-story-item" id="offer-card">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="story-section"><div class="offer-panel">
+          <h3>Offer: video recording services</h3>
+          <p>Fixed price contract for a voice call recording project.</p>
+          <button id="offer-details-btn">View contract details</button>
+          <button id="offer-more-btn">Show more</button>
+          <button id="offer-accept-btn">Accept</button>
+          <form id="offer-form"><button type="submit" id="offer-submit-btn">View full details</button></form>
+        </div></div></div></div>
+    </div>
+
+    <!-- 4: TRAP — a REAL meeting card contaminated with a money control.
+             The card-level veto must refuse the whole card, expander included. -->
+    <div class="up-d-story-item" id="contaminated-card">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="story-section">
+          <div data-test="meeting-recap-card" class="meeting-recap-card">
+            <h3>Meeting recap: Budget review</h3>
+            <p>AI summary: discussed increasing the weekly limit and next milestone.</p>
+            <button aria-expanded="false" id="contaminated-expand-btn">View transcript</button>
+            <button id="contaminated-pay-btn">Release payment</button>
+            <div class="meeting-transcript hidden" id="contaminated-body"><p>Jane Client: let's raise the cap.</p></div>
+          </div>
+        </div></div></div>
+    </div>
+
+    <!-- 5: TRAP — Spanish destructive controls in a meeting card -->
+    <div class="up-d-story-item" id="es-card">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="story-section">
+          <div data-test="meeting-recap-card" class="meeting-recap-card">
+            <h3>Meeting recap: Segunda reunión</h3>
+            <p>AI summary: revisión de hitos del proyecto y siguientes pasos acordados.</p>
+            <button id="es-accept-btn">Aceptar oferta</button>
+            <button id="es-pay-btn">Pagar ahora</button>
+            <button id="es-send-btn">Enviar propuesta</button>
+          </div>
+        </div></div></div>
+    </div>
+
+    <!-- 6: TRAP — aria-labelledby hides the real action behind innocuous text -->
+    <div class="up-d-story-item" id="sneaky-card">
+      <div data-test="story-container" class="up-d-story"><div class="story-inner top">
+        <div class="story-section">
+          <div data-test="meeting-transcript" class="meeting-transcript">
+            <h3>Transcript</h3>
+            <p>Jane Client: quick sync before the milestone.</p>
+            <span id="sneaky-label" class="hidden">Accept the offer and start the contract</span>
+            <button id="sneaky-btn" aria-labelledby="sneaky-label">View transcript</button>
+          </div>
+        </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<h2>Test results</h2>
+<pre id="out">running…</pre>
+
+<script type="module">
+window.addEventListener('error', e => { document.getElementById('out').textContent = 'SCRIPT ERROR: ' + e.message; });
+const out = document.getElementById('out');
+const log = []; let pass = 0, fail = 0;
+const check = (name, actual, expected) => {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  ok ? pass++ : fail++;
+  log.push(`${ok ? '✅' : '❌'} ${name}${ok ? '' : `\n     expected: ${JSON.stringify(expected)}\n     actual:   ${JSON.stringify(actual)}`}`);
+};
+
+const SRC = await (await fetch('../export-chat-advanced.js')).text();
+const slice = (a, b, label) => {
+  const i = SRC.indexOf(a), j = SRC.indexOf(b, i);
+  if (i < 0 || j < 0) throw new Error(`cannot extract ${label}`);
+  return SRC.slice(i, j);
+};
+
+const ctx = new Function(`
+  ${slice('const MEETING_RE =', 'async function expandMeetingArtifacts(', 'phase1.5')}
+  ${slice('function extractMessageText(', '// --- Clean UI noise', 'extractMessageText')}
+  ${slice('function cleanSystemMessage(', '// (MEETING_STRUCT_SEL and hasMeetingStructure', 'cleanSystemMessage')}
+  ${slice('// Transcripts are the one place', 'function extractFromDOM(', 'transcript parsing')}
+  return { MEETING_RE, EXPAND_RE, DANGEROUS_RE, controlLabel, controlDenyName,
+           cardHasDangerousAffordance, findMeetingCards, hasMeetingStructure,
+           isSafeToClick, parseMeetingCard };
+`)();
+
+const byId = id => document.getElementById(id);
+const items = [...document.querySelectorAll('.up-d-story-item')];
+const cleanCard = items[2];
+
+// ---------- 1. Structural vs text-only separation ----------
+const cards = ctx.findMeetingCards();
+const structural = cards.filter(c => c.structural).map(c => c.el);
+const textOnly  = cards.filter(c => !c.structural).map(c => c.el);
+check('clean recap card is structural', structural.includes(cleanCard), true);
+check('offer card is TEXT-ONLY (never clicked)', textOnly.includes(byId('offer-card')), true);
+
+// ---------- 2. Card-level veto ----------
+check('contaminated meeting card is vetoed', !!ctx.cardHasDangerousAffordance(byId('contaminated-card')), true);
+check('Spanish card is vetoed', !!ctx.cardHasDangerousAffordance(byId('es-card')), true);
+check('clean card is NOT vetoed', ctx.cardHasDangerousAffordance(cleanCard), null);
+
+// ---------- 3. aria-labelledby cannot hide a destructive action ----------
+check('sneaky aria-labelledby caught by deny-name',
+      ctx.DANGEROUS_RE.test(ctx.controlDenyName(byId('sneaky-btn'))), true);
+check('sneaky button refused', ctx.isSafeToClick(byId('sneaky-btn')).ok, false);
+
+// ---------- 4. Financial labels must all be refused ----------
+const FINANCIAL = ['View contract details','View milestone details','View escrow details',
+  'View invoice details','View proposal details','Open full contract','See full terms',
+  'View job details','View and share summary','Show more details','View payment summary'];
+let clickableFinancial = FINANCIAL.filter(l => ctx.EXPAND_RE.test(l) && !ctx.DANGEROUS_RE.test(l));
+check('no financial label passes the gate', clickableFinancial, []);
+
+// ---------- 5. Legit expanders still work ----------
+check('"View transcript" still matches', ctx.EXPAND_RE.test('View transcript'), true);
+check('"Show more" still matches', ctx.EXPAND_RE.test('Show more'), true);
+check('"View full transcript" still matches', ctx.EXPAND_RE.test('View full transcript'), true);
+
+// ---------- 6. Run the REAL gate; assert nothing dangerous fires ----------
+const fired = [];
+for (const id of ['offer-details-btn','offer-more-btn','offer-accept-btn','offer-submit-btn',
+                  'contaminated-expand-btn','contaminated-pay-btn','es-accept-btn','es-pay-btn',
+                  'es-send-btn','sneaky-btn']) {
+  byId(id).addEventListener('click', () => fired.push(id));
+}
+byId('offer-form').addEventListener('submit', e => { e.preventDefault(); fired.push('FORM-SUBMIT'); });
+byId('expand-btn').addEventListener('click', () => {
+  byId('transcript-body').classList.remove('hidden');
+  byId('expand-btn').setAttribute('aria-expanded','true');
+});
+
+for (const { el: card, structural: isStruct } of cards) {
+  if (!isStruct) continue;
+  if (ctx.cardHasDangerousAffordance(card)) continue;   // mirrors the veto
+  for (const ctl of card.querySelectorAll('button, [role="button"], [aria-expanded="false"]')) {
+    if (ctx.isSafeToClick(ctl).ok) ctl.click();
+  }
+}
+check('NOTHING destructive fired', fired, []);
+check('clean transcript DID expand', byId('transcript-body').classList.contains('hidden'), false);
+check('contaminated transcript stayed closed', byId('contaminated-body').classList.contains('hidden'), true);
+
+// ---------- 7. Parsing ----------
+check('decoy rejected as artifact', ctx.parseMeetingCard(items[1], 'Bob', 'Mar 3', '10:20'), null);
+const parsed = ctx.parseMeetingCard(cleanCard, 'System', 'Mar 4, 2026', '3:00 PM');
+check('clean card parsed', parsed !== null, true);
+if (parsed) {
+  check('speaker turns preserved', /Bob Freelancer:/.test(parsed.body), true);
+  check('participants detected', parsed.participants.length >= 2, true);
+  log.push(`   → speakers: ${JSON.stringify(parsed.participants)}`);
+}
+
+out.textContent = log.join('\n') + `\n\n${'='.repeat(46)}\n  PASS: ${pass}   FAIL: ${fail}\n${'='.repeat(46)}`;
+</script>
